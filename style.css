@@ -22,12 +22,6 @@ html {
   --accent-ink: #14110a;
   --danger: #e5484d;
 
-  /* ----- TYPEFACE SWITCH -----
-     Both families are self-hosted in fonts/ (see fonts/fonts.css).
-     The site currently runs all-JetBrains-Mono. To go back to the
-     three-family IBM Plex setup, comment out the JetBrains block below
-     and uncomment the IBM Plex one — nothing else needs to change,
-     every rule reads these three variables. */
 
   /* JetBrains Mono (active) — one mono face everywhere */
   --font-serif: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
@@ -1266,6 +1260,19 @@ body.light .tool-error {
   color: var(--text-muted);
   margin-bottom: 18px;
   overflow-wrap: anywhere;
+}
+
+.tool-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.tool-option label[for] {
+  cursor: pointer;
 }
 
 .tool-downloads {

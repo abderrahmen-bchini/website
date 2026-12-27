@@ -62,7 +62,7 @@
       <h1 class="section-title">PDF Split</h1>
       <p class="tool-intro">
         Split a PDF into two files for double-sided printing on a single-sided printer: print the
-        <strong>odd</strong> file, put the stack back in flipped, then print the <strong>even</strong> file - it's already in the right order, no reshuffling needed.
+        <strong>odd</strong> file, put the stack back in flipped, then print the <strong>even</strong> file. Both files keep the original page order, unless you flip the reverse switch.
       </p>
       <p class="tool-privacy">
         <i class="fa-solid fa-lock" aria-hidden="true"></i>
@@ -81,6 +81,16 @@
       <div class="tool-result" id="tool-result" hidden>
         <p class="tool-filename" id="tool-filename"></p>
 
+        <div class="tool-option">
+          <label class="switch">
+            <input type="checkbox" id="reverse-even">
+            <span class="track">
+              <span class="knob"></span>
+            </span>
+          </label>
+          <label for="reverse-even">Reverse the even pages — turn this on if your printer feeds the flipped stack back-to-front</label>
+        </div>
+
         <div class="tool-downloads">
           <a class="btn btn-primary" id="download-odd" download>
             <i class="fa-solid fa-download" aria-hidden="true"></i> <span>Odd pages</span>
@@ -88,15 +98,15 @@
           <a class="btn" id="download-even" download>
             <i class="fa-solid fa-download" aria-hidden="true"></i> <span>Even pages</span>
           </a>
-          <a class="btn" id="download-both" download>
-            <i class="fa-solid fa-file-zipper" aria-hidden="true"></i> <span>Both (.zip)</span>
-          </a>
+          <button type="button" class="btn" id="download-both">
+            <i class="fa-solid fa-download" aria-hidden="true"></i> <span>Both files</span>
+          </button>
         </div>
 
         <ol class="tool-steps" id="tool-steps">
           <li>Print the <strong>odd pages</strong> file.</li>
           <li>Take the printed stack and put it back in the paper tray, flipped onto its back.</li>
-          <li>Print the <strong>even pages</strong> file — the pages inside are already reordered to match.</li>
+          <li>Print the <strong>even pages</strong> file<span id="step-even-note"> — print it in reverse order if your printer feeds the stack back-to-front</span>.</li>
         </ol>
       </div>
 
@@ -127,7 +137,6 @@
 
   <!-- Classic scripts (not modules) so the page also works opened via file:// -->
   <script defer src="../js/vendor/pdf-lib.min.js"></script>
-  <script defer src="../js/vendor/fflate.min.js"></script>
   <script defer src="../js/theme.js"></script>
   <script defer src="../js/shortcut.js"></script>
   <script defer src="../js/pdfsplit.js"></script>

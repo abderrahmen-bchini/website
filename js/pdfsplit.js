@@ -11,10 +11,13 @@
   const evenLink = document.getElementById("download-even");
   const bothLink = document.getElementById("download-both");
   const steps = document.getElementById("tool-steps");
+  const reverseToggle = document.getElementById("reverse-even");
+  const stepEvenNote = document.getElementById("step-even-note");
 
   if (!zone || !input) return;
 
   let objectUrls = [];
+  let lastFile = null;
 
   function releaseUrls() {
     objectUrls.forEach((u) => URL.revokeObjectURL(u));
@@ -55,6 +58,7 @@
     zone.classList.add("busy");
 
     try {
+      lastFile = file;
       const buffer = await file.arrayBuffer();
 
       let src;
@@ -75,11 +79,13 @@
       const oddIndexes = [];
       for (let i = 0; i < pageCount; i += 2) oddIndexes.push(i);
 
-      // Even pages print back-to-front: after printing the odds and
-      // flipping the stack, sheet order is reversed, so the last even
-      // page must come first in the file and page 2 must come last.
+      // Reversed on request: a printer that feeds the flipped stack
+      // back-to-front needs the last even page first.
       const evenIndexes = [];
-      for (let i = 1; i < pageCount; i += 2) evenIndexes.unshift(i);
+      for (let i = 1; i < pageCount; i += 2) {
+        if (reverseToggle.checked) evenIndexes.unshift(i);
+        else evenIndexes.push(i);
+      }
 
       releaseUrls();
 
@@ -92,24 +98,13 @@
       if (evenIndexes.length) {
         const evenBytes = await extractPages(src, evenIndexes);
         evenLink.href = blobUrl(evenBytes);
-        evenLink.download = `${stem}_even.pdf`;
+        evenLink.download = reverseToggle.checked
+          ? `${stem}_even_reversed.pdf`
+          : `${stem}_even.pdf`;
         evenLink.querySelector("span").textContent =
           `Even pages (${evenIndexes.length})`;
         evenLink.hidden = false;
         steps.hidden = false;
-
-        // Zip mirrors the CLI's output: a print_<name>/ folder holding
-        // both files. Zero compression — PDFs barely deflate, and store
-        // keeps big files fast.
-        const zipBytes = fflate.zipSync(
-          {
-            [`print_${stem}/${stem}_odd.pdf`]: oddBytes,
-            [`print_${stem}/${stem}_even.pdf`]: evenBytes,
-          },
-          { level: 0 }
-        );
-        bothLink.href = blobUrl(zipBytes, "application/zip");
-        bothLink.download = `print_${stem}.zip`;
         bothLink.hidden = false;
       } else {
         evenLink.hidden = true;
@@ -127,6 +122,20 @@
       zone.classList.remove("busy");
     }
   }
+
+  // The toggle changes the even file's page order, so re-split the file
+  // that is already on screen.
+  reverseToggle.addEventListener("change", () => {
+    stepEvenNote.hidden = reverseToggle.checked;
+    if (lastFile) splitPdf(lastFile);
+  });
+
+  // "Both" just fires the two real download links. Browsers ask once for
+  // permission to download multiple files from the same page.
+  bothLink.addEventListener("click", () => {
+    oddLink.click();
+    evenLink.click();
+  });
 
   // Click / keyboard opens the file picker
   zone.addEventListener("click", () => input.click());
